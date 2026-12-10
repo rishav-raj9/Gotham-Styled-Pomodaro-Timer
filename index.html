@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦇 Gotham Focus</title>
+
+<style>
+:root{
+  --bg:#0b0f14;
+  --card:#121922;
+  --text:#f5f7fa;
+  --muted:#8290a3;
+  --gold:#f5c451;
+  --green:#00d27a;
+  --purple:#a678ff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:linear-gradient(
+      180deg,
+      #0a0f15,
+      #121922
+  );
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Segoe UI,sans-serif;
+  overflow-x:hidden;
+  position:relative;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+  radial-gradient(
+      circle at top right,
+      rgba(245,196,81,.15),
+      transparent 45%
+  );
+  pointer-events:none;
+}
+
+.skyline{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  height:220px;
+  z-index:0;
+}
+
+.skyline::before{
+  content:"";
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:100%;
+  background:
+  repeating-linear-gradient(
+      to right,
+      #091018 0px,
+      #091018 30px,
+      transparent 30px,
+      transparent 42px
+  );
+
+  clip-path:polygon(
+    0 100%,0 45%,5% 35%,10% 65%,
+    15% 25%,20% 70%,30% 15%,
+    38% 75%,48% 25%,58% 55%,
+    68% 10%,78% 65%,88% 20%,
+    95% 45%,100% 30%,100% 100%
+  );
+}
+
+.app{
+  position:relative;
+  z-index:2;
+
+  width:min(500px,95vw);
+
+  background:rgba(18,25,34,.92);
+
+  backdrop-filter:blur(20px);
+
+  border:1px solid rgba(255,255,255,.05);
+
+  border-radius:24px;
+
+  padding:24px;
+
+  box-shadow:
+  0 0 50px rgba(0,0,0,.45);
+}
+
+h1{
+  text-align:center;
+  color:var(--gold);
+  letter-spacing:2px;
+  margin-bottom:20px;
+}
+
+.timer-wrap{
+  position:relative;
+  display:flex;
+  justify-content:center;
+}
+
+svg{
+  width:260px;
+  height:260px;
+  transform:rotate(-90deg);
+}
+
+.progress-bg{
+  fill:none;
+  stroke:#243244;
+  stroke-width:12;
+}
+
+.progress{
+  fill:none;
+  stroke:var(--gold);
+  stroke-width:12;
+  stroke-linecap:round;
+  transition:
+  stroke .3s,
+  stroke-dashoffset .4s ease;
+}
+
+.center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.time{
+  font-size:3rem;
+  font-weight:700;
+}
+
+.percent{
+  color:var(--muted);
+}
+
+.mode{
+  text-align:center;
+  margin:10px 0 18px;
+  color:var(--gold);
+  font-weight:600;
+}
+
+.controls,
+.modes{
+  display:grid;
+  gap:10px;
+}
+
+.controls{
+  grid-template-columns:repeat(4,1fr);
+}
+
+.modes{
+  margin-top:12px;
+  grid-template-columns:repeat(3,1fr);
+}
+
+button{
+  border:none;
+  cursor:pointer;
+  padding:12px;
+  border-radius:12px;
+  background:#1f2b39;
+  color:white;
+  transition:.2s;
+}
+
+button:hover{
+  transform:translateY(-2px);
+  background:#273749;
+}
+
+.stats{
+  margin-top:18px;
+  background:#18222d;
+  padding:15px;
+  border-radius:16px;
+}
+
+.stat{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+
+.history{
+  max-height:120px;
+  overflow-y:auto;
+  margin-top:12px;
+  font-size:.9rem;
+  color:var(--muted);
+}
+
+.history div{
+  padding:4px 0;
+}
+
+.pulse{
+  animation:pulse .9s ease;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.03);}
+  100%{transform:scale(1);}
+}
+
+@media(max-width:600px){
+
+  .controls{
+      grid-template-columns:repeat(2,1fr);
+  }
+
+  .modes{
+      grid-template-columns:1fr;
+  }
+
+  svg{
+      width:220px;
+      height:220px;
+  }
+
+  .time{
+      font-size:2.2rem;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="skyline"></div>
+
+<div class="app" id="app">
+
+<h1>🦇 GOTHAM FOCUS</h1>
+
+<div class="timer-wrap">
+
+<svg>
+
+<circle
+class="progress-bg"
+cx="130"
+cy="130"
+r="110">
+</circle>
+
+<circle
+id="progress"
+class="progress"
+cx="130"
+cy="130"
+r="110">
+</circle>
+
+</svg>
+
+<div class="center">
+
+<div class="time" id="time">
+25:00
+</div>
+
+<div class="percent" id="percent">
+0%
+</div>
+
+</div>
+
+</div>
+
+<div class="mode" id="mode">
+WORK SESSION
+</div>
+
+<div class="controls">
+
+<button id="start">▶ Start</button>
+<button id="pause">⏸ Pause</button>
+<button id="resume">▶ Resume</button>
+<button id="reset">↺ Reset</button>
+
+</div>
+
+<div class="modes">
+
+<button onclick="switchMode('work')">
+Work
+</button>
+
+<button onclick="switchMode('short')">
+Short Break
+</button>
+
+<button onclick="switchMode('long')">
+Long Break
+</button>
+
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<span>Pomodoros</span>
+<span id="sessions">0</span>
+</div>
+
+<div class="stat">
+<span>Focus Minutes</span>
+<span id="focus">0</span>
+</div>
+
+<div class="stat">
+<span>Cycle</span>
+<span id="cycle">0 / 4</span>
+</div>
+
+<div class="history" id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const WORK = 25 * 60;
+const SHORT = 5 * 60;
+const LONG = 15 * 60;
+
+const progress =
+document.getElementById('progress');
+
+const radius = 110;
+const circumference =
+2 * Math.PI * radius;
+
+progress.style.strokeDasharray =
+circumference;
+
+let duration = WORK;
+let remaining = WORK;
+
+let timer = null;
+
+let currentMode = "work";
+
+let pomodoroCount =
+Number(localStorage.getItem("pomodoros")) || 0;
+
+let focusMinutes =
+Number(localStorage.getItem("focus")) || 0;
+
+document.getElementById("sessions")
+.textContent = pomodoroCount;
+
+document.getElementById("focus")
+.textContent = focusMinutes;
+
+document.getElementById("cycle")
+.textContent =
+`${pomodoroCount % 4} / 4`;
+
+function updateUI(){
+
+    const mins =
+    Math.floor(remaining / 60);
+
+    const secs =
+    Math.floor(remaining % 60);
+
+    document.getElementById("time")
+    .textContent =
+    `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+
+    const ratio =
+    (duration - remaining) / duration;
+
+    const dashOffset =
+    circumference * (1-ratio);
+
+    progress.style.strokeDashoffset =
+    circumference - dashOffset;
+
+    document.getElementById("percent")
+    .textContent =
+    `${Math.floor(ratio * 100)}%`;
+}
+
+function finishSession(){
+
+    clearInterval(timer);
+    timer = null;
+
+    document
+    .getElementById("app")
+    .classList.add("pulse");
+
+    setTimeout(()=>{
+        document
+        .getElementById("app")
+        .classList.remove("pulse");
+    },900);
+
+    const now =
+    new Date().toLocaleTimeString();
+
+    const history =
+    document.getElementById("history");
+
+    const item =
+    document.createElement("div");
+
+    item.textContent =
+    `${document.getElementById("mode").textContent}
+     completed at ${now}`;
+
+    history.prepend(item);
+
+    if(currentMode === "work"){
+
+        pomodoroCount++;
+
+        focusMinutes += 25;
+
+        localStorage.setItem(
+            "pomodoros",
+            pomodoroCount
+        );
+
+        localStorage.setItem(
+            "focus",
+            focusMinutes
+        );
+
+        document.getElementById("sessions")
+        .textContent = pomodoroCount;
+
+        document.getElementById("focus")
+        .textContent = focusMinutes;
+
+        document.getElementById("cycle")
+        .textContent =
+        `${pomodoroCount % 4} / 4`;
+
+        if(pomodoroCount % 4 === 0){
+            switchMode("long");
+        }else{
+            switchMode("short");
+        }
+
+    }else{
+
+        switchMode("work");
+    }
+
+    alert("Session Finished");
+}
+
+function tick(){
+
+    remaining--;
+
+    updateUI();
+
+    if(remaining <= 0){
+        finishSession();
+    }
+
+}
+
+function startTimer(){
+
+    if(timer) return;
+
+    timer =
+    setInterval(tick,1000);
+}
+
+function pauseTimer(){
+
+    clearInterval(timer);
+    timer = null;
+}
+
+function resumeTimer(){
+
+    if(timer) return;
+
+    timer =
+    setInterval(tick,1000);
+}
+
+function resetTimer(){
+
+    pauseTimer();
+
+    remaining = duration;
+
+    updateUI();
+}
+
+function switchMode(mode){
+
+    currentMode = mode;
+
+    pauseTimer();
+
+    if(mode === "work"){
+
+        duration = WORK;
+        remaining = WORK;
+
+        progress.style.stroke =
+        "#f5c451";
+
+        document
+        .getElementById("mode")
+        .textContent =
+        "WORK SESSION";
+    }
+
+    if(mode === "short"){
+
+        duration = SHORT;
+        remaining = SHORT;
+
+        progress.style.stroke =
+        "#00d27a";
+
+        document
+        .getElementById("mode")
+        .textContent =
+        "SHORT BREAK";
+    }
+
+    if(mode === "long"){
+
+        duration = LONG;
+        remaining = LONG;
+
+        progress.style.stroke =
+        "#a678ff";
+
+        document
+        .getElementById("mode")
+        .textContent =
+        "LONG BREAK";
+    }
+
+    updateUI();
+}
+
+document.getElementById("start")
+.onclick = startTimer;
+
+document.getElementById("pause")
+.onclick = pauseTimer;
+
+document.getElementById("resume")
+.onclick = resumeTimer;
+
+document.getElementById("reset")
+.onclick = resetTimer;
+
+document.addEventListener(
+"keydown",
+e=>{
+
+    if(e.code==="Space"){
+        e.preventDefault();
+
+        if(timer){
+            pauseTimer();
+        }else{
+            startTimer();
+        }
+    }
+
+    if(e.key==="r"){
+        resetTimer();
+    }
+
+    if(e.key==="w"){
+        switchMode("work");
+    }
+
+    if(e.key==="b"){
+        switchMode("short");
+    }
+
+    if(e.key==="l"){
+        switchMode("long");
+    }
+
+});
+
+updateUI();
+
+</script>
+
+</body>
+</html>
