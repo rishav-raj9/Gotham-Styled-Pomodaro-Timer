@@ -53,7 +53,7 @@ Platform  : Any Modern Browser
 Clone the Repository
 
 
-git clone https://github.com/yourusername/gotham-pomodoro-timer.git
+git clone https://github.com/rishav-raj9/gotham-pomodoro-timer.git
 Navigate to Project
 
 
